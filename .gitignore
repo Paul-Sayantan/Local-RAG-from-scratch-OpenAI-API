@@ -10,8 +10,6 @@ __pycache__/
 .env
 .env.*
 !.env.example
-# Chroma vector database
-chroma_langchain_db/
 
 # Raw data (large, downloaded by training/prepare_data.py)
 day*/oracle/data/raw/

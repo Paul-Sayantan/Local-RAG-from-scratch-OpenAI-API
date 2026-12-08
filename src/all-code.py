@@ -54,7 +54,6 @@ def embedding_chunks(model,listofchunkdicts):
     return listofchunkdicts
 
 listofchunkdicts = embedding_chunks(model,chunks)
-
 # print(listofchunkdicts[0].keys())
 # print(listofchunkdicts[0]['embedding'].shape)
 
