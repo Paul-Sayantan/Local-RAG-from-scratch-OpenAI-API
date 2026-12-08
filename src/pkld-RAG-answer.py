@@ -5,6 +5,7 @@ from openai import OpenAI
 import os
 from sentence_transformers import SentenceTransformer
 import numpy as np
+from query_aware import is_comprehensive_query
 
 load_dotenv()
 client = OpenAI()
@@ -29,9 +30,15 @@ def retrieve_chunks(question, chunks, model, top_k=3):
         chunk['similarity'] = similarity_scores[i]
     #descending order of chunk indices as per score
     sorted_indices = np.argsort(similarity_scores)[::-1]
+    
     relevant_chunks = []
+    #if question is comprehensive
+    is_query_comprehensive = is_comprehensive_query(question)
+    if is_query_comprehensive:
+        top_k = len(chunks)
     top_chunks = sorted_indices[:top_k]
     relevant_chunks = [chunks[i] for i in top_chunks]
+    print("Chunks Retrieved:",len(relevant_chunks))
     return relevant_chunks
 
 def build_context(relevant_chunks):
@@ -75,11 +82,20 @@ def generate_answer(question, context, client):
 ###
 # Run the complete RAG pipeline
 ###
-question = "What machine learning and data science experience does Sayantan have?"
+question = "The names of all companies that Sayantan worked at?"
 relevant_chunks = retrieve_chunks(question, listofchunkdicts, model, top_k=3)
 context = build_context(relevant_chunks)
 answer  = generate_answer(question, context, client)
 print(answer)
 
-
+# (.venv) PS C:\Users\Sayantan Paul\all_my_folders\rag-learning> & "c:/Users/Sayantan Paul/all_my_folders/rag-learning/.venv/Scripts/python.exe" "c:/Users/Sayantan Paul/all_my_folders/rag-learning/src/pkld-RAG-answer.py"
+# Loading weights: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████| 103/103 [00:00<00:00, 2328.18it/s]
+# Chunks Retrieved: 21
+# 1. NextEra Energy
+# 2. Humana
+# 3. Take-Two Interactive
+# 4. Deere & Company
+# 5. HCA Healthcare
+# 6. Unity Software
+# 7. Anonyous Software
 
